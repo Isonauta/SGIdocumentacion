@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NormaAI · IPLACEX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue-50:#E6F1FB;--blue-100:#B5D4F4;--blue-200:#85B7EB;--blue-400:#378ADD;
+    --blue-600:#185FA5;--blue-800:#0C447C;--blue-900:#042C53;
+    --gray-50:#F8F9FB;--gray-100:#EEF1F5;--gray-200:#D3D6DE;--gray-400:#9BA3AF;
+    --gray-600:#5F6672;--gray-800:#2C3140;--white:#FFFFFF;
+    --green:#3B6D11;--green-bg:#EAF3DE;
+    --amber:#854F0B;--amber-bg:#FAEEDA;
+    --purple:#534AB7;--purple-bg:#EEEDFE;
+    --teal:#0F6E56;--teal-bg:#E1F5EE;
+    --red:#A32D2D;--red-bg:#FCEBEB;
+  }
+  html,body{height:100%;font-family:'DM Sans',system-ui,sans-serif;background:var(--gray-100);color:var(--gray-800);font-size:14px;line-height:1.5;}
+  .shell{display:flex;height:100vh;overflow:hidden;}
+
+  /* SIDEBAR */
+  .sidebar{width:235px;flex-shrink:0;background:var(--blue-900);display:flex;flex-direction:column;overflow:hidden;}
+  .sidebar-logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+  .logo-row{display:flex;align-items:center;gap:10px;}
+  .logo-icon{width:34px;height:34px;background:var(--blue-400);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .logo-icon svg{display:block;}
+  .logo-wordmark{font-size:19px;font-weight:600;color:#fff;letter-spacing:-0.5px;}
+  .logo-wordmark span{color:var(--blue-200);}
+  .logo-client{font-size:10px;color:rgba(255,255,255,0.35);margin-top:3px;letter-spacing:1px;text-transform:uppercase;}
+  .sidebar-scroll{flex:1;overflow-y:auto;padding:10px 8px;}
+  .sidebar-scroll::-webkit-scrollbar{width:0;}
+  .nav-label{font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;padding:10px 10px 4px;}
+  .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:none;background:none;cursor:pointer;color:rgba(255,255,255,0.55);font-size:13px;font-family:inherit;text-align:left;transition:background 0.15s,color 0.15s;margin-bottom:2px;}
+  .nav-btn:hover{background:rgba(255,255,255,0.07);color:#fff;}
+  .nav-btn.active{background:var(--blue-600);color:#fff;}
+  .nav-btn .ni{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
+  .norm-dot{width:22px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:6.5px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:-0.3px;}
+  .sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.08);}
+  .user-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;}
+  .user-av{width:32px;height:32px;border-radius:50%;background:var(--blue-400);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+  .user-name{font-size:12px;color:rgba(255,255,255,0.8);font-weight:500;}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .topbar{height:54px;flex-shrink:0;background:var(--white);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;padding:0 22px;}
+  .topbar-left{display:flex;align-items:center;gap:10px;}
+  .topbar-title{font-size:14px;font-weight:500;color:var(--gray-800);}
+  .topbar-badge{font-size:10px;background:var(--blue-50);color:var(--blue-600);padding:2px 10px;border-radius:20px;border:1px solid var(--blue-100);}
+  .topbar-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .iso-pill{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--blue-50);color:var(--blue-800);border:1px solid var(--blue-100);cursor:pointer;transition:all 0.15s;font-family:inherit;white-space:nowrap;}
+  .iso-pill:hover{background:var(--blue-100);}
+  .iso-pill.active{background:var(--blue-600);color:#fff;border-color:var(--blue-600);}
+  .view{flex:1;display:none;flex-direction:column;overflow:hidden;}
+  .view.active{display:flex;}
+
+  /* CHAT */
+  .chat-messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px;background:var(--gray-50);}
+  .chat-messages::-webkit-scrollbar{width:5px;}
+  .chat-messages::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px;}
+  .msg{display:flex;gap:10px;align-items:flex-start;max-width:84%;}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse;}
+  .msg-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:2px;}
+  .msg.ai .msg-av{background:var(--blue-600);color:#fff;}
+  .msg.user .msg-av{background:var(--gray-200);color:var(--gray-800);}
+  .bubble{padding:11px 15px;border-radius:14px;font-size:13px;line-height:1.65;}
+  .msg.ai .bubble{background:var(--white);color:var(--gray-800);border:1px solid var(--gray-200);border-top-left-radius:3px;}
+  .msg.user .bubble{background:var(--blue-600);color:#fff;border-top-right-radius:3px;}
+  .msg-norm{display:inline-block;font-size:10px;background:var(--blue-50);color:var(--blue-800);padding:1px 7px;border-radius:4px;margin-bottom:6px;border:1px solid var(--blue-100);font-family:'DM Mono',monospace;}
+  .src-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .src-chip{font-size:10px;background:var(--blue-50);color:var(--blue-600);padding:2px 8px;border-radius:4px;border:1px solid var(--blue-100);cursor:pointer;font-family:'DM Mono',monospace;transition:background 0.12s;}
+  .src-chip:hover{background:var(--blue-100);}
+  .sug-row{display:flex;gap:7px;flex-wrap:wrap;}
+  .sug-btn{font-size:12px;background:var(--white);color:var(--blue-600);border:1px solid var(--blue-200);padding:6px 13px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+  .sug-btn:hover{background:var(--blue-600);color:#fff;border-color:var(--blue-600);}
+  .typing-dots{display:flex;gap:5px;align-items:center;padding:3px 0;}
+  .typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--gray-200);animation:tdot 1.3s infinite;}
+  .typing-dots span:nth-child(2){animation-delay:0.2s;}
+  .typing-dots span:nth-child(3){animation-delay:0.4s;}
+  @keyframes tdot{0%,60%,100%{transform:translateY(0);background:var(--gray-200);}30%{transform:translateY(-5px);background:var(--blue-400);}}
+  .chat-input-wrap{padding:13px 18px;background:var(--white);border-top:1px solid var(--gray-200);flex-shrink:0;}
+  .input-row{display:flex;align-items:center;gap:8px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:28px;padding:7px 7px 7px 18px;transition:border-color 0.15s,background 0.15s;}
+  .input-row:focus-within{border-color:var(--blue-400);background:var(--white);}
+  .input-row input{flex:1;border:none;background:none;outline:none;font-size:13px;color:var(--gray-800);font-family:inherit;}
+  .input-row input::placeholder{color:var(--gray-400);}
+  .send-btn{width:32px;height:32px;border-radius:50%;background:var(--blue-600);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s;flex-shrink:0;}
+  .send-btn:hover{background:var(--blue-800);}
+  .chat-note{font-size:10px;color:var(--gray-400);text-align:center;margin-top:7px;}
+
+  /* DASHBOARD */
+  .dash-body{flex:1;overflow-y:auto;padding:22px;background:var(--gray-50);}
+  .dash-body::-webkit-scrollbar{width:5px;}
+  .dash-body::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px;}
+  .metrics-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+  .metric-card{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:16px;}
+  .metric-lbl{font-size:11px;color:var(--gray-600);margin-bottom:8px;}
+  .metric-val{font-size:28px;font-weight:500;line-height:1;}
+  .metric-val.blue{color:var(--blue-800);}
+  .metric-val.red{color:var(--red);}
+  .metric-val.green{color:var(--green);}
+  .metric-sub{font-size:11px;color:var(--gray-400);margin-top:5px;}
+  .metric-up{font-size:11px;color:var(--green);margin-top:5px;}
+  .dash-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .dash-card{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:18px;}
+  .dash-card-title{font-size:13px;font-weight:500;color:var(--gray-800);margin-bottom:14px;}
+  .nc-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100);}
+  .nc-item:last-child{border-bottom:none;}
+  .nc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .nc-dot.open{background:#E24B4A;}
+  .nc-dot.prog{background:#EF9F27;}
+  .nc-dot.done{background:#639922;}
+  .nc-txt{font-size:12px;color:var(--gray-800);flex:1;}
+  .nc-pill{font-size:10px;padding:1px 7px;border-radius:4px;font-family:'DM Mono',monospace;flex-shrink:0;white-space:nowrap;}
+  .nc-pill.n9001{color:var(--blue-600);background:var(--blue-50);}
+  .nc-pill.n27001{color:var(--purple);background:var(--purple-bg);}
+  .nc-pill.n37001{color:var(--teal);background:var(--teal-bg);}
+  .nc-pill.n22301{color:var(--amber);background:var(--amber-bg);}
+  .bar-item{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .bar-lbl{font-size:11px;color:var(--gray-800);width:75px;flex-shrink:0;}
+  .bar-track{flex:1;height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;}
+  .bar-pct{font-size:11px;color:var(--gray-600);width:32px;text-align:right;font-family:'DM Mono',monospace;}
+  .audit-upcoming{margin-top:14px;padding-top:14px;border-top:1px solid var(--gray-100);font-size:12px;color:var(--gray-600);}
+  .audit-upcoming strong{color:var(--blue-600);}
+
+  /* DOCS */
+  .docs-body{flex:1;overflow-y:auto;padding:22px;background:var(--gray-50);}
+  .docs-body::-webkit-scrollbar{width:5px;}
+  .docs-body::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px;}
+  .docs-search{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:9px 14px;margin-bottom:18px;transition:border-color 0.15s;}
+  .docs-search:focus-within{border-color:var(--blue-400);}
+  .docs-search input{flex:1;border:none;outline:none;font-size:13px;background:none;color:var(--gray-800);font-family:inherit;}
+  .docs-search input::placeholder{color:var(--gray-400);}
+  .doc-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--gray-200);border-radius:14px;overflow:hidden;}
+  .doc-table th{background:var(--gray-50);font-size:11px;font-weight:500;color:var(--gray-600);padding:11px 14px;text-align:left;border-bottom:1px solid var(--gray-200);}
+  .doc-table td{padding:10px 14px;font-size:12px;color:var(--gray-800);border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+  .doc-table tbody tr:last-child td{border-bottom:none;}
+  .doc-table tbody tr:hover td{background:var(--blue-50);cursor:pointer;}
+  .dtype{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:500;white-space:nowrap;}
+  .dtype.proc{background:var(--blue-50);color:var(--blue-600);}
+  .dtype.pol{background:var(--green-bg);color:var(--green);}
+  .dtype.reg{background:var(--amber-bg);color:var(--amber);}
+  .dtype.pla{background:var(--purple-bg);color:var(--purple);}
+  .dnorm{font-size:10px;padding:1px 7px;border-radius:4px;font-family:'DM Mono',monospace;white-space:nowrap;}
+  .dnorm.n9001{color:var(--blue-600);background:var(--blue-50);}
+  .dnorm.n27001{color:var(--purple);background:var(--purple-bg);}
+  .dnorm.n37001{color:var(--teal);background:var(--teal-bg);}
+  .dnorm.n22301{color:var(--amber);background:var(--amber-bg);}
+  .dnorm.multi{color:var(--gray-600);background:var(--gray-100);}
+  .dver{font-family:'DM Mono',monospace;font-size:11px;color:var(--gray-600);}
+  .dact{font-size:11px;color:var(--blue-600);cursor:pointer;white-space:nowrap;}
+  .dact:hover{text-decoration:underline;}
+
+  /* AUDITOR */
+  .audit-body{flex:1;overflow-y:auto;padding:22px;background:var(--gray-50);}
+  .audit-body::-webkit-scrollbar{width:5px;}
+  .audit-body::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px;}
+  .norm-tabs{display:flex;gap:6px;margin-bottom:16px;}
+  .norm-tab{font-size:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-600);cursor:pointer;font-family:inherit;transition:all 0.15s;}
+  .norm-tab:hover{border-color:var(--blue-200);color:var(--blue-600);}
+  .norm-tab.active{background:var(--blue-900);color:#fff;border-color:var(--blue-900);font-weight:500;}
+  .audit-hdr{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+  .audit-hdr-title{font-size:14px;font-weight:500;color:var(--gray-800);}
+  .audit-hdr-sub{font-size:11px;color:var(--gray-400);margin-top:3px;}
+  .progress-num{font-size:26px;font-weight:500;color:var(--blue-600);line-height:1;}
+  .progress-lbl{font-size:10px;color:var(--gray-400);}
+  .cl-section{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;margin-bottom:12px;overflow:hidden;}
+  .cl-sec-hdr{padding:12px 18px;background:var(--blue-900);display:flex;align-items:center;justify-content:space-between;}
+  .cl-sec-title{font-size:12px;font-weight:500;color:#fff;}
+  .cl-sec-badge{font-size:10px;color:var(--blue-200);background:rgba(255,255,255,0.1);padding:2px 9px;border-radius:4px;}
+  .cl-item{display:flex;align-items:flex-start;gap:11px;padding:11px 18px;border-bottom:1px solid var(--gray-100);cursor:pointer;transition:background 0.12s;}
+  .cl-item:last-child{border-bottom:none;}
+  .cl-item:hover{background:var(--gray-50);}
+  .cl-box{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--gray-200);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+  .cl-box.checked{background:var(--blue-600);border-color:var(--blue-600);}
+  .cl-box.checked::after{content:'✓';color:#fff;font-size:10px;font-weight:700;line-height:1;}
+  .cl-box.na{background:var(--gray-100);border-color:var(--gray-200);}
+  .cl-box.na::after{content:'—';color:var(--gray-600);font-size:10px;}
+  .cl-txt{font-size:12px;color:var(--gray-800);line-height:1.55;}
+  .cl-ref{font-size:10px;color:var(--gray-400);margin-top:3px;font-family:'DM Mono',monospace;}
+  .checklist-panel{display:none;}
+  .checklist-panel.active{display:block;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg width="19" height="19" viewBox="0 0 19 19" fill="none">
+            <path d="M9.5 2C5.36 2 2 5.36 2 9.5S5.36 17 9.5 17 17 13.64 17 9.5 13.64 2 9.5 2zm0 3.25a2.25 2.25 0 110 4.5 2.25 2.25 0 010-4.5zm0 9.75a5.37 5.37 0 01-4.5-2.44c.02-1.49 3-2.31 4.5-2.31 1.49 0 4.48.82 4.5 2.31A5.37 5.37 0 019.5 15z" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-wordmark">Norma<span>AI</span></div>
+        </div>
+      </div>
+      <div class="logo-client">IPLACEX · ISO Suite</div>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="nav-label">Principal</div>
+      <button class="nav-btn active" onclick="switchView('chat',this)">
+        <span class="ni"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 2.5h12a.5.5 0 01.5.5v7a.5.5 0 01-.5.5H4L1.5 13V3a.5.5 0 01.5-.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        Asistente
+      </button>
+      <button class="nav-btn" onclick="switchView('dashboard',this)">
+        <span class="ni"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/></svg></span>
+        Tablero
+      </button>
+      <button class="nav-btn" onclick="switchView('docs',this)">
+        <span class="ni"><svg width="13" height="14" viewBox="0 0 13 14" fill="none"><path d="M2 1h6.5L11 3.5V13H2V1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 1v3h3" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M4 6h5M4 8.5h5M4 11h3" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></span>
+        Documentos
+      </button>
+      <button class="nav-btn" onclick="switchView('audit',this)">
+        <span class="ni"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        Auditor virtual
+      </button>
+      <div class="nav-label" style="margin-top:14px;">Normas activas</div>
+      <button class="nav-btn" onclick="setNorm('ISO 9001',this)">
+        <span class="norm-dot" style="background:var(--blue-600);">9001</span> ISO 9001
+      </button>
+      <button class="nav-btn" onclick="setNorm('ISO 27001',this)">
+        <span class="norm-dot" style="background:var(--purple);">27001</span> ISO 27001
+      </button>
+      <button class="nav-btn" onclick="setNorm('ISO 37001',this)">
+        <span class="norm-dot" style="background:var(--teal);">37001</span> ISO 37001
+      </button>
+      <button class="nav-btn" onclick="setNorm('ISO 22301',this)">
+        <span class="norm-dot" style="background:var(--amber);">22301</span> ISO 22301
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-av">BS</div>
+        <div><div class="user-name">Bruno Salinas</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="view-title">Asistente NormaAI</span>
+        <span class="topbar-badge" id="view-badge">En línea</span>
+      </div>
+      <div class="topbar-right" id="iso-pills">
+        <button class="iso-pill active" onclick="setActivePill(this)">ISO 9001</button>
+        <button class="iso-pill" onclick="setActivePill(this)">ISO 27001</button>
+        <button class="iso-pill" onclick="setActivePill(this)">ISO 37001</button>
+        <button class="iso-pill" onclick="setActivePill(this)">ISO 22301</button>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="view active" id="view-chat">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-av">N</div>
+          <div>
+            <div class="bubble">
+              <div class="msg-norm">NormaAI · IPLACEX</div>
+              Hola Bruno. Estoy entrenada con la documentación normativa de IPLACEX para ISO 9001, ISO 27001, ISO 37001 e ISO 22301.<br><br>
+              Puedes preguntarme sobre requisitos, documentos, procedimientos o no conformidades de cualquiera de las cuatro normas. ¿Por dónde empezamos?
+            </div>
+            <div class="sug-row" style="margin-top:9px;">
+              <button class="sug-btn" onclick="sendSug('¿Cuál es el procedimiento de auditoría interna?')">¿Procedimiento de auditoría interna?</button>
+              <button class="sug-btn" onclick="sendSug('¿Qué controles exige ISO 27001 para el acceso a sistemas?')">Controles de acceso ISO 27001</button>
+              <button class="sug-btn" onclick="sendSug('¿Cómo se activa el Plan de Continuidad de Negocio?')">Activar Plan de Continuidad</button>
+              <button class="sug-btn" onclick="sendSug('¿Qué es la debida diligencia en ISO 37001?')">Debida diligencia ISO 37001</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <div class="input-row">
+          <input type="text" id="chat-input" placeholder="Pregúntame sobre normas, documentos, requisitos, no conformidades…" onkeydown="if(event.key==='Enter')sendMsg()"/>
+          <button class="send-btn" onclick="sendMsg()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M7 1l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="chat-note">Las respuestas se basan en la documentación cargada en la base de conocimiento de IPLACEX</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="dash-body">
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-lbl">Consultas este mes</div><div class="metric-val blue">347</div><div class="metric-up">↑ 22% vs mes anterior</div></div>
+          <div class="metric-card"><div class="metric-lbl">No conformidades abiertas</div><div class="metric-val red">9</div><div class="metric-sub">4 vencen esta semana</div></div>
+          <div class="metric-card"><div class="metric-lbl">Documentos activos</div><div class="metric-val blue">61</div><div class="metric-sub">4 normas certificadas</div></div>
+          <div class="metric-card"><div class="metric-lbl">Cumplimiento promedio</div><div class="metric-val green">86%</div><div class="metric-up">↑ 3 pts vs trimestre</div></div>
+        </div>
+        <div class="dash-row2">
+          <div class="dash-card">
+            <div class="dash-card-title">No conformidades recientes</div>
+            <div class="nc-item"><div class="nc-dot open"></div><div class="nc-txt">Registro de capacitación sin evidencia firmada</div><div class="nc-pill n9001">ISO 9001</div></div>
+            <div class="nc-item"><div class="nc-dot prog"></div><div class="nc-txt">Control de acceso privilegiado sin revisión periódica</div><div class="nc-pill n27001">ISO 27001</div></div>
+            <div class="nc-item"><div class="nc-dot open"></div><div class="nc-txt">Debida diligencia de proveedor no documentada</div><div class="nc-pill n37001">ISO 37001</div></div>
+            <div class="nc-item"><div class="nc-dot prog"></div><div class="nc-txt">BIA no actualizado tras restructuración de área</div><div class="nc-pill n22301">ISO 22301</div></div>
+            <div class="nc-item"><div class="nc-dot done"></div><div class="nc-txt">Procedimiento de revisión documental desactualizado</div><div class="nc-pill n9001">ISO 9001</div></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Cumplimiento por norma</div>
+            <div class="bar-item"><div class="bar-lbl">ISO 9001</div><div class="bar-track"><div class="bar-fill" style="width:91%;background:var(--blue-400);"></div></div><div class="bar-pct">91%</div></div>
+            <div class="bar-item"><div class="bar-lbl">ISO 27001</div><div class="bar-track"><div class="bar-fill" style="width:83%;background:var(--purple);"></div></div><div class="bar-pct">83%</div></div>
+            <div class="bar-item"><div class="bar-lbl">ISO 37001</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--teal);"></div></div><div class="bar-pct">88%</div></div>
+            <div class="bar-item"><div class="bar-lbl">ISO 22301</div><div class="bar-track"><div class="bar-fill" style="width:79%;background:var(--amber);"></div></div><div class="bar-pct">79%</div></div>
+            <div class="audit-upcoming">Próxima auditoría interna: <strong>20 mayo 2026 · ISO 27001</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="view" id="view-docs">
+      <div class="docs-body">
+        <div class="docs-search">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="#9BA3AF" stroke-width="1.3"/><path d="M10 10l3 3" stroke="#9BA3AF" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Buscar por nombre, norma o tipo de documento…" oninput="filterDocs(this.value)"/>
+        </div>
+        <table class="doc-table">
+          <thead><tr><th>Documento</th><th>Tipo</th><th>Norma</th><th>Versión</th><th>Actualizado</th><th></th></tr></thead>
+          <tbody id="doc-tbody">
+            <tr><td>Procedimiento de Auditoría Interna</td><td><span class="dtype proc">Procedimiento</span></td><td><span class="dnorm n9001">ISO 9001</span></td><td><span class="dver">v3.1</span></td><td>Feb 2026</td><td><span class="dact" onclick="chatAboutDoc('Procedimiento de Auditoría Interna')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Política Integrada de Gestión</td><td><span class="dtype pol">Política</span></td><td><span class="dnorm multi">Multi-norma</span></td><td><span class="dver">v2.0</span></td><td>Ene 2026</td><td><span class="dact" onclick="chatAboutDoc('Política Integrada de Gestión')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Política de Seguridad de la Información</td><td><span class="dtype pol">Política</span></td><td><span class="dnorm n27001">ISO 27001</span></td><td><span class="dver">v2.3</span></td><td>Mar 2026</td><td><span class="dact" onclick="chatAboutDoc('Política de Seguridad de la Información')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Declaración de Aplicabilidad (SoA)</td><td><span class="dtype reg">Registro</span></td><td><span class="dnorm n27001">ISO 27001</span></td><td><span class="dver">v1.4</span></td><td>Feb 2026</td><td><span class="dact" onclick="chatAboutDoc('Declaración de Aplicabilidad')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Procedimiento de Debida Diligencia Antisoborno</td><td><span class="dtype proc">Procedimiento</span></td><td><span class="dnorm n37001">ISO 37001</span></td><td><span class="dver">v1.2</span></td><td>Mar 2026</td><td><span class="dact" onclick="chatAboutDoc('Procedimiento de Debida Diligencia Antisoborno')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Política Antisoborno</td><td><span class="dtype pol">Política</span></td><td><span class="dnorm n37001">ISO 37001</span></td><td><span class="dver">v1.0</span></td><td>Ene 2026</td><td><span class="dact" onclick="chatAboutDoc('Política Antisoborno')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Plan de Continuidad de Negocio (BCP)</td><td><span class="dtype pla">Plan</span></td><td><span class="dnorm n22301">ISO 22301</span></td><td><span class="dver">v2.1</span></td><td>Feb 2026</td><td><span class="dact" onclick="chatAboutDoc('Plan de Continuidad de Negocio')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Análisis de Impacto en el Negocio (BIA)</td><td><span class="dtype reg">Registro</span></td><td><span class="dnorm n22301">ISO 22301</span></td><td><span class="dver">v1.3</span></td><td>Ene 2026</td><td><span class="dact" onclick="chatAboutDoc('Análisis de Impacto en el Negocio')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Registro de No Conformidades</td><td><span class="dtype reg">Registro</span></td><td><span class="dnorm multi">Multi-norma</span></td><td><span class="dver">v1.5</span></td><td>Mar 2026</td><td><span class="dact" onclick="chatAboutDoc('Registro de No Conformidades')">Consultar con IA ↗</span></td></tr>
+            <tr><td>Plan de Capacitación Anual</td><td><span class="dtype pla">Plan</span></td><td><span class="dnorm n9001">ISO 9001</span></td><td><span class="dver">v1.0</span></td><td>Ene 2026</td><td><span class="dact" onclick="chatAboutDoc('Plan de Capacitación Anual')">Consultar con IA ↗</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AUDITOR VIRTUAL -->
+    <div class="view" id="view-audit">
+      <div class="audit-body">
+        <div class="norm-tabs">
+          <button class="norm-tab active" onclick="switchChecklist('9001',this)">ISO 9001</button>
+          <button class="norm-tab" onclick="switchChecklist('27001',this)">ISO 27001</button>
+          <button class="norm-tab" onclick="switchChecklist('37001',this)">ISO 37001</button>
+          <button class="norm-tab" onclick="switchChecklist('22301',this)">ISO 22301</button>
+        </div>
+
+        <!-- 9001 -->
+        <div class="checklist-panel active" id="cl-9001">
+          <div class="audit-hdr">
+            <div><div class="audit-hdr-title">Lista de verificación · ISO 9001:2015</div><div class="audit-hdr-sub">Auditoría interna Q2 2026 · IPLACEX</div></div>
+            <div style="text-align:right;"><div class="progress-num" id="count-9001">3/8</div><div class="progress-lbl">requisitos verificados</div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 4 · Contexto de la organización</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se han determinado los factores internos y externos del contexto organizacional?</div><div class="cl-ref">Ref: 4.1</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se han identificado y analizado las partes interesadas pertinentes?</div><div class="cl-ref">Ref: 4.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Está definido el alcance del SGC de forma documentada?</div><div class="cl-ref">Ref: 4.3</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box na"></div><div><div class="cl-txt">¿Se han determinado los procesos del SGC y sus interacciones?</div><div class="cl-ref">Ref: 4.4</div></div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 8 · Operación</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Se planifican y controlan los procesos operacionales del SGC?</div><div class="cl-ref">Ref: 8.1</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box"></div><div><div class="cl-txt">¿Los requisitos del cliente son revisados antes de comprometerse?</div><div class="cl-ref">Ref: 8.2.3</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se controlan los procesos, productos y servicios suministrados externamente?</div><div class="cl-ref">Ref: 8.4</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'9001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Las salidas no conformes se identifican y controlan documentalmente?</div><div class="cl-ref">Ref: 8.7</div></div></div>
+          </div>
+        </div>
+
+        <!-- 27001 -->
+        <div class="checklist-panel" id="cl-27001">
+          <div class="audit-hdr">
+            <div><div class="audit-hdr-title">Lista de verificación · ISO 27001:2022</div><div class="audit-hdr-sub">Seguridad de la información · IPLACEX</div></div>
+            <div style="text-align:right;"><div class="progress-num" id="count-27001">2/8</div><div class="progress-lbl">controles verificados</div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 6 · Planificación del SGSI</span><span class="cl-sec-badge">4 controles</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Se ha realizado una evaluación de riesgos de seguridad de la información con criterios definidos?</div><div class="cl-ref">Ref: 6.1.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se cuenta con un plan de tratamiento de riesgos aprobado por la dirección?</div><div class="cl-ref">Ref: 6.1.3</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Existe una Declaración de Aplicabilidad (SoA) actualizada con los controles del Anexo A?</div><div class="cl-ref">Ref: 6.1.3 d)</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box"></div><div><div class="cl-txt">¿Los objetivos de seguridad de la información son medibles y están comunicados?</div><div class="cl-ref">Ref: 6.2</div></div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Anexo A · Controles organizacionales y tecnológicos</span><span class="cl-sec-badge">4 controles</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box"></div><div><div class="cl-txt">¿Existe un proceso de control de acceso basado en roles (RBAC) con revisión periódica?</div><div class="cl-ref">Ref: A.5.15 / A.5.18</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se registran y monitorean eventos de seguridad (logs de acceso, incidentes)?</div><div class="cl-ref">Ref: A.8.15 / A.8.16</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se aplica cifrado a la información sensible en tránsito y en reposo?</div><div class="cl-ref">Ref: A.8.24</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'27001')"><div class="cl-box na"></div><div><div class="cl-txt">¿Se realizan pruebas de penetración o evaluaciones de vulnerabilidad periódicamente?</div><div class="cl-ref">Ref: A.8.8</div></div></div>
+          </div>
+        </div>
+
+        <!-- 37001 -->
+        <div class="checklist-panel" id="cl-37001">
+          <div class="audit-hdr">
+            <div><div class="audit-hdr-title">Lista de verificación · ISO 37001:2016</div><div class="audit-hdr-sub">Sistema antisoborno · IPLACEX</div></div>
+            <div style="text-align:right;"><div class="progress-num" id="count-37001">2/8</div><div class="progress-lbl">requisitos verificados</div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 5 · Liderazgo y compromiso antisoborno</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿La alta dirección ha demostrado liderazgo y compromiso con el sistema antisoborno?</div><div class="cl-ref">Ref: 5.1</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Existe una política antisoborno aprobada y comunicada a toda la organización?</div><div class="cl-ref">Ref: 5.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se ha designado una función de cumplimiento antisoborno con autoridad y recursos suficientes?</div><div class="cl-ref">Ref: 5.3.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box"></div><div><div class="cl-txt">¿La dirección revisa periódicamente la efectividad del sistema antisoborno?</div><div class="cl-ref">Ref: 5.1 f)</div></div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 8 · Operación antisoborno</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se realizan evaluaciones de riesgo de soborno para actividades, proyectos y socios de negocio?</div><div class="cl-ref">Ref: 8.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box"></div><div><div class="cl-txt">¿Existe un procedimiento de debida diligencia para socios de negocio y proveedores?</div><div class="cl-ref">Ref: 8.4</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box"></div><div><div class="cl-txt">¿Se cuenta con controles financieros para prevenir pagos no autorizados o irregulares?</div><div class="cl-ref">Ref: 8.5</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'37001')"><div class="cl-box na"></div><div><div class="cl-txt">¿Existe un canal de denuncias confidencial y protegido para reportar sospechas de soborno?</div><div class="cl-ref">Ref: 8.9</div></div></div>
+          </div>
+        </div>
+
+        <!-- 22301 -->
+        <div class="checklist-panel" id="cl-22301">
+          <div class="audit-hdr">
+            <div><div class="audit-hdr-title">Lista de verificación · ISO 22301:2019</div><div class="audit-hdr-sub">Continuidad de negocio · IPLACEX</div></div>
+            <div style="text-align:right;"><div class="progress-num" id="count-22301">1/8</div><div class="progress-lbl">requisitos verificados</div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 8 · Planificación y operación del SGCN</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box checked"></div><div><div class="cl-txt">¿Se ha realizado un Análisis de Impacto en el Negocio (BIA) con RTO y RPO definidos por proceso crítico?</div><div class="cl-ref">Ref: 8.2.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿La evaluación de riesgos de continuidad de negocio está documentada y actualizada?</div><div class="cl-ref">Ref: 8.2.3</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿El Plan de Continuidad (BCP) incluye procedimientos de respuesta, recuperación y comunicación?</div><div class="cl-ref">Ref: 8.4.2</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿Se han establecido procedimientos de alerta temprana y activación del plan?</div><div class="cl-ref">Ref: 8.4.1</div></div></div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-sec-hdr"><span class="cl-sec-title">Cláusula 9 · Evaluación del desempeño del SGCN</span><span class="cl-sec-badge">4 requisitos</span></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿Se realizan ejercicios o simulacros del BCP con la periodicidad establecida?</div><div class="cl-ref">Ref: 8.5</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿Los resultados de los ejercicios se documentan y generan acciones de mejora?</div><div class="cl-ref">Ref: 8.5 / 9.1</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box"></div><div><div class="cl-txt">¿Se monitorean métricas de continuidad (disponibilidad de sistemas críticos, tiempos de recuperación)?</div><div class="cl-ref">Ref: 9.1</div></div></div>
+            <div class="cl-item" onclick="toggleCheck(this,'22301')"><div class="cl-box na"></div><div><div class="cl-txt">¿Se ha realizado una revisión por la dirección del SGCN en el último año?</div><div class="cl-ref">Ref: 9.3</div></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  /* ── KNOWLEDGE BASE ── keyword arrays → response */
+  const kb = [
+
+    /* ── ISO 9001 ── */
+    {
+      keys:["auditoría interna","auditoria interna","procedimiento de auditoría","procedimiento auditoria","auditar","cómo audito","como audito","proceso de auditoría","proceso auditoria"],
+      norm:"ISO 9001",
+      text:`Según el documento <strong>PRO-CAL-004 v3.1</strong>, el procedimiento de auditoría interna de IPLACEX contempla 4 etapas:<br><br>
+        <strong>1. Planificación:</strong> El coordinador del SGI elabora el programa anual de auditorías con al menos 30 días de anticipación.<br>
+        <strong>2. Preparación:</strong> El auditor líder prepara la lista de verificación basada en los criterios de la norma aplicable.<br>
+        <strong>3. Ejecución:</strong> Reunión de apertura, visita in-situ y reunión de cierre con comunicación de hallazgos.<br>
+        <strong>4. Seguimiento:</strong> Las no conformidades se registran en REG-045 y se asigna responsable con fecha de cierre.`,
+      sources:["PRO-CAL-004 v3.1","REG-045 Registro NC"]
+    },
+    {
+      keys:["no conformidad","no conformidades","nc","hallazgo","registrar hallazgo","registrar nc","abrir nc","cómo registro","como registro","acción correctiva","acciones correctivas"],
+      norm:"ISO 9001",
+      text:`Para registrar una no conformidad en IPLACEX accede al formulario <strong>REG-045</strong> y sigue estos pasos:<br><br>
+        <strong>1.</strong> Describe el hallazgo con evidencia objetiva (fotografías, registros, datos).<br>
+        <strong>2.</strong> Clasifica la no conformidad: <em>mayor</em> o <em>menor</em>.<br>
+        <strong>3.</strong> Asigna un responsable de acción correctiva y una fecha de cierre.<br>
+        <strong>4.</strong> Notifica al coordinador del SGI para revisión y aprobación.<br><br>
+        Plazos máximos para iniciar la acción correctiva: <strong>5 días hábiles</strong> (NC mayor) y <strong>15 días hábiles</strong> (NC menor).`,
+      sources:["REG-045 Registro NC v1.5","POL-CAL-001 Política SGC"]
+    },
+    {
+      keys:["8.1","clausula 8","cláusula 8","planificación operacional","control operacional","requisitos operacion","operación"],
+      norm:"ISO 9001",
+      text:`El <strong>punto 8.1 de ISO 9001:2015</strong> (Planificación y control operacional) exige que IPLACEX:<br><br>
+        • Planifique, implemente, controle y revise los procesos necesarios para cumplir requisitos de servicio.<br>
+        • Determine criterios de aceptación para procesos, productos y servicios.<br>
+        • Mantenga información documentada suficiente para confiar en que los procesos se ejecutan según lo planificado.<br>
+        • Controle cambios planificados y revise consecuencias de cambios no previstos.<br><br>
+        El documento <strong>PRO-OPE-002</strong> detalla el control operacional en los procesos educativos de IPLACEX.`,
+      sources:["PRO-OPE-002 v1.1","ISO 9001:2015 Cláusula 8"]
+    },
+    {
+      keys:["satisfacción del cliente","satisfaccion cliente","encuesta","retroalimentación cliente","retroalimentacion","medición cliente"],
+      norm:"ISO 9001",
+      text:`ISO 9001:2015 (cláusula 9.1.2) exige medir la percepción del cliente sobre el grado en que se cumplen sus requisitos.<br><br>
+        En IPLACEX, el procedimiento <strong>PRO-CAL-007</strong> establece:<br><br>
+        • Encuesta semestral de satisfacción a estudiantes y empleadores.<br>
+        • Índice mínimo aceptable: <strong>75% de satisfacción</strong>.<br>
+        • Análisis de resultados en reunión de revisión por la dirección (cláusula 9.3).<br>
+        • Acciones de mejora derivadas se gestionan en REG-045.`,
+      sources:["PRO-CAL-007 v1.0","ISO 9001:2015 Cláusula 9.1.2"]
+    },
+
+    /* ── ISO 27001 ── */
+    {
+      keys:["acceso a sistemas","control de acceso","acceso privilegiado","rbac","gestión de identidades","identidades","usuarios","baja de usuario","alta de usuario","27001 acceso"],
+      norm:"ISO 27001",
+      text:`ISO 27001:2022 establece los siguientes controles clave para la gestión de accesos (Anexo A):<br><br>
+        • <strong>A.5.15 – Control de acceso:</strong> Reglas basadas en roles (RBAC) con revisión periódica.<br>
+        • <strong>A.5.16 – Gestión de identidades:</strong> Ciclo de vida completo: alta, modificación y baja de usuarios.<br>
+        • <strong>A.5.18 – Derechos de acceso:</strong> Principio de mínimo privilegio con aprobación formal.<br>
+        • <strong>A.8.2 – Acceso privilegiado:</strong> Gestión estricta de cuentas administrativas con monitoreo.<br><br>
+        El documento <strong>PRO-SI-002</strong> detalla el procedimiento de solicitud y baja de accesos en IPLACEX.`,
+      sources:["PRO-SI-002 v1.2","ISO 27001:2022 Anexo A"]
+    },
+    {
+      keys:["audito la iso 22301","cómo audito la 22301","auditoria 22301","auditar 22301","auditoría 22301","verificar 22301","revisar 22301","checklist 22301","lista verificacion 22301"],
+      norm:"ISO 22301",
+      text:`Para auditar ISO 22301:2019 en IPLACEX debes verificar los siguientes elementos clave:<br><br>
+        <strong>Cláusula 8 – Operación:</strong><br>
+        • ¿El BIA tiene RTO y RPO definidos por cada proceso crítico? <em>(Ref: 8.2.2)</em><br>
+        • ¿El Plan de Continuidad (BCP) incluye procedimientos de respuesta, recuperación y comunicación? <em>(Ref: 8.4.2)</em><br>
+        • ¿Existen protocolos de activación y alerta temprana? <em>(Ref: 8.4.1)</em><br><br>
+        <strong>Cláusula 9 – Evaluación del desempeño:</strong><br>
+        • ¿Se realizan simulacros con la periodicidad establecida y se documentan sus resultados? <em>(Ref: 8.5)</em><br>
+        • ¿Se monitorean métricas de disponibilidad de sistemas críticos? <em>(Ref: 9.1)</em><br>
+        • ¿La alta dirección realizó revisión formal del SGCN en el último año? <em>(Ref: 9.3)</em><br><br>
+        Los documentos de referencia en IPLACEX son <strong>BCP-IPLACEX v2.1</strong> y <strong>BIA-IPLACEX v1.3</strong>.`,
+      sources:["BCP-IPLACEX v2.1","BIA-IPLACEX v1.3","ISO 22301:2019 Cláusula 8-9"]
+    },
+    {
+      keys:["incidente de seguridad","incidente seguridad","brecha de seguridad","vulnerabilidad","ciberataque","ataque","breach","gestión de incidentes","incidente informatico","incidente informático"],
+      norm:"ISO 27001",
+      text:`ISO 27001:2022 (controles A.5.24–A.5.28) exige un proceso estructurado de gestión de incidentes de seguridad.<br><br>
+        El procedimiento <strong>PRO-SI-005</strong> de IPLACEX establece:<br><br>
+        <strong>1. Detección y reporte:</strong> Todo colaborador debe reportar un incidente al equipo de TI dentro de la primera hora.<br>
+        <strong>2. Clasificación:</strong> El incidente se clasifica por severidad (crítico, alto, medio, bajo) según impacto y alcance.<br>
+        <strong>3. Contención:</strong> Se aplican medidas inmediatas para limitar el daño (aislamiento de sistemas, revocación de accesos).<br>
+        <strong>4. Erradicación y recuperación:</strong> Eliminación de la causa raíz y restauración de la operación normal.<br>
+        <strong>5. Lección aprendida:</strong> Registro en <strong>REG-SI-012</strong> con análisis post-incidente dentro de los 5 días hábiles.`,
+      sources:["PRO-SI-005 v1.1","REG-SI-012 Post-incidente"]
+    },
+    {
+      keys:["cifrado","encriptación","encriptacion","datos sensibles","protección de datos","proteccion datos","información sensible"],
+      norm:"ISO 27001",
+      text:`ISO 27001:2022 <strong>control A.8.24</strong> exige que la organización defina y aplique reglas de cifrado para proteger la información.<br><br>
+        La política <strong>POL-SI-003</strong> de IPLACEX establece:<br><br>
+        • <strong>En tránsito:</strong> Uso obligatorio de TLS 1.2 o superior en todas las comunicaciones de sistemas críticos.<br>
+        • <strong>En reposo:</strong> Cifrado AES-256 para bases de datos que contengan datos personales de estudiantes.<br>
+        • <strong>Gestión de claves:</strong> Rotación mínima anual, con custodia bajo responsabilidad del área de TI.<br>
+        • <strong>Dispositivos:</strong> Cifrado de disco completo obligatorio en equipos portátiles institucionales.`,
+      sources:["POL-SI-003 v1.0","ISO 27001:2022 A.8.24"]
+    },
+    {
+      keys:["soa","declaración de aplicabilidad","statement of applicability","anexo a","controles iso 27001","controles sgsi"],
+      norm:"ISO 27001",
+      text:`La <strong>Declaración de Aplicabilidad (SoA)</strong> es el documento central del SGSI que lista todos los controles del Anexo A de ISO 27001:2022, indicando para cada uno:<br><br>
+        • Si aplica o no aplica a IPLACEX y por qué.<br>
+        • El estado de implementación (implementado / en proceso / no aplica).<br>
+        • La justificación de exclusión cuando corresponda.<br><br>
+        La SoA de IPLACEX (<strong>REG-SI-001 v1.4</strong>) fue actualizada en febrero 2026 e incluye los <strong>93 controles</strong> del Anexo A reorganizados en 4 temas: organizacionales, de personas, físicos y tecnológicos. Debe ser revisada al menos anualmente o tras cambios significativos en el contexto.`,
+      sources:["REG-SI-001 SoA v1.4","ISO 27001:2022 Anexo A"]
+    },
+
+    /* ── ISO 37001 ── */
+    {
+      keys:["debida diligencia","due diligence","diligencia debida","proveedor antisoborno","evaluación proveedor","evaluar proveedor","socios de negocio"],
+      norm:"ISO 37001",
+      text:`La <strong>debida diligencia antisoborno</strong> (cláusula 8.4 de ISO 37001) evalúa el riesgo de soborno de socios de negocio y proveedores antes de formalizar cualquier relación comercial.<br><br>
+        El procedimiento <strong>PRO-AS-003</strong> establece 3 niveles de revisión según riesgo:<br><br>
+        • <strong>Básico:</strong> Cuestionario de declaración de conflicto de interés + verificación en listas PEP y sanciones internacionales.<br>
+        • <strong>Estándar:</strong> Lo anterior + evaluación del historial de cumplimiento y referencias comerciales.<br>
+        • <strong>Reforzado:</strong> Lo anterior + informe de integridad por tercero especializado.<br><br>
+        El resultado se registra en <strong>REG-AS-007</strong> y es requisito previo a la emisión de cualquier contrato.`,
+      sources:["PRO-AS-003 v1.2","REG-AS-007 Debida Diligencia"]
+    },
+    {
+      keys:["política antisoborno","politica antisoborno","política de soborno","soborno","corrupción","corrupcion","canal de denuncias","denuncia","whistleblowing"],
+      norm:"ISO 37001",
+      text:`La <strong>Política Antisoborno</strong> de IPLACEX (<strong>POL-AS-001 v1.0</strong>) establece el compromiso de la organización con la conducta ética y la tolerancia cero al soborno en cualquiera de sus formas.<br><br>
+        Los principios clave son:<br><br>
+        • Prohibición absoluta de ofrecer, prometer, dar o aceptar sobornos a funcionarios públicos o privados.<br>
+        • Obligación de reportar cualquier sospecha a través del <strong>canal de denuncias</strong> (denuncia@iplacex.cl o formulario anónimo en intranet).<br>
+        • Protección explícita al denunciante contra represalias.<br>
+        • Aplicación a todos los colaboradores, directivos y terceros que actúen en nombre de IPLACEX.<br><br>
+        Las denuncias son gestionadas por la Función de Cumplimiento Antisoborno y se registran en <strong>REG-AS-010</strong>.`,
+      sources:["POL-AS-001 v1.0","REG-AS-010 Registro Denuncias"]
+    },
+    {
+      keys:["riesgo de soborno","evaluación de riesgo soborno","riesgo antisoborno","análisis de riesgo 37001","mapa de riesgos soborno"],
+      norm:"ISO 37001",
+      text:`ISO 37001 (cláusula 8.2) exige que la organización realice y documente una <strong>evaluación de riesgos de soborno</strong> de forma periódica.<br><br>
+        En IPLACEX, la metodología establecida en <strong>PRO-AS-001</strong> considera:<br><br>
+        • <strong>Identificación:</strong> Mapeo de actividades, transacciones y relaciones con mayor exposición (licitaciones, pagos a terceros, contratos públicos).<br>
+        • <strong>Valoración:</strong> Probabilidad × Impacto en una escala 1–5 para cada riesgo identificado.<br>
+        • <strong>Controles existentes:</strong> Evaluación de la efectividad de controles preventivos y detectivos actuales.<br>
+        • <strong>Plan de tratamiento:</strong> Acciones priorizadas para los riesgos con puntuación alta o crítica.<br><br>
+        La evaluación debe actualizarse al menos cada 2 años o cuando ocurran cambios significativos en el contexto.`,
+      sources:["PRO-AS-001 v1.0","REG-AS-003 Matriz Riesgos Soborno"]
+    },
+
+    /* ── ISO 22301 ── */
+    {
+      keys:["plan de continuidad","bcp","continuidad de negocio","activar plan","activación bcp","activar continuidad","cómo se activa","como se activa","protocolo de activacion","protocolo de activación"],
+      norm:"ISO 22301",
+      text:`Según el <strong>BCP-IPLACEX v2.1</strong>, la activación del Plan de Continuidad de Negocio sigue este protocolo:<br><br>
+        <strong>1. Detección:</strong> Cualquier colaborador reporta el incidente al Coordinador de Continuidad en los primeros 15 minutos.<br>
+        <strong>2. Evaluación:</strong> El Equipo de Gestión de Crisis evalúa severidad e impacto en procesos críticos (RTO/RPO del BIA).<br>
+        <strong>3. Declaración:</strong> Si supera el umbral definido, se declara el incidente y se activa oficialmente el BCP.<br>
+        <strong>4. Ejecución:</strong> Cada área ejecuta los procedimientos de recuperación de su anexo.<br>
+        <strong>5. Comunicación:</strong> Se notifica a partes interesadas según la matriz de comunicaciones del BCP.`,
+      sources:["BCP-IPLACEX v2.1","BIA-IPLACEX v1.3"]
+    },
+    {
+      keys:["bia","análisis de impacto","análisis impacto negocio","analisis de impacto","rto","rpo","tiempo de recuperacion","tiempo de recuperación","procesos críticos","procesos criticos"],
+      norm:"ISO 22301",
+      text:`El <strong>Análisis de Impacto en el Negocio (BIA)</strong> es el documento que identifica los procesos críticos de IPLACEX y define los parámetros de recuperación.<br><br>
+        Según <strong>BIA-IPLACEX v1.3</strong>, los procesos críticos y sus parámetros son:<br><br>
+        • <strong>Matrícula y registro académico:</strong> RTO 4 hrs / RPO 2 hrs<br>
+        • <strong>Plataforma de e-learning:</strong> RTO 2 hrs / RPO 1 hr<br>
+        • <strong>Sistema de pagos y aranceles:</strong> RTO 8 hrs / RPO 4 hrs<br>
+        • <strong>Sistemas administrativos ERP:</strong> RTO 24 hrs / RPO 8 hrs<br><br>
+        El BIA debe revisarse anualmente o cuando ocurran cambios estructurales significativos.`,
+      sources:["BIA-IPLACEX v1.3","ISO 22301:2019 Cláusula 8.2.2"]
+    },
+    {
+      keys:["simulacro","ejercicio de continuidad","prueba del bcp","prueba continuidad","ejercicio bcp","simulación continuidad"],
+      norm:"ISO 22301",
+      text:`ISO 22301:2019 (cláusula 8.5) exige que la organización realice <strong>ejercicios periódicos</strong> para verificar la efectividad del BCP.<br><br>
+        El programa de ejercicios de IPLACEX (<strong>PRO-CN-004</strong>) establece:<br><br>
+        • <strong>Ejercicio de escritorio (tabletop):</strong> Semestral — análisis grupal de escenarios sin interrupción operativa.<br>
+        • <strong>Simulacro funcional:</strong> Anual — activación parcial de procedimientos con los equipos responsables.<br>
+        • <strong>Ejercicio integral:</strong> Cada 2 años — activación completa del BCP incluyendo recuperación de sistemas.<br><br>
+        Los resultados se registran en <strong>REG-CN-008</strong> y generan acciones de mejora que se incorporan en la siguiente revisión del BCP.`,
+      sources:["PRO-CN-004 v1.0","REG-CN-008 Resultados Ejercicios"]
+    }
+  ];
+
+  function matchResponse(input) {
+    const q = input.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    for (const entry of kb) {
+      for (const k of entry.keys) {
+        const kn = k.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        if (q.includes(kn)) return entry;
+      }
+    }
+    return null;
+  }
+
+  function switchView(id,btn){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('view-'+id).classList.add('active');
+    btn.classList.add('active');
+    const meta={chat:['Asistente NormaAI','En línea'],dashboard:['Tablero de control','Actualizado hoy'],docs:['Base documental','61 documentos'],audit:['Auditor virtual','ISO 9001 · 27001 · 37001 · 22301']};
+    document.getElementById('view-title').textContent=meta[id][0];
+    document.getElementById('view-badge').textContent=meta[id][1];
+    document.getElementById('iso-pills').style.display=id==='chat'?'flex':'none';
+  }
+  function setActivePill(el){document.querySelectorAll('.iso-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');}
+  function setNorm(n,btn){}
+
+  function addMsg(text,isUser){
+    const wrap=document.getElementById('chat-messages');
+    const d=document.createElement('div');
+    d.className='msg '+(isUser?'user':'ai');
+    d.innerHTML=isUser?`<div class="msg-av">BS</div><div class="bubble">${text}</div>`:`<div class="msg-av">N</div><div></div>`;
+    wrap.appendChild(d);wrap.scrollTop=wrap.scrollHeight;return d;
+  }
+  function showTyping(){
+    const wrap=document.getElementById('chat-messages');
+    const d=document.createElement('div');d.className='msg ai';d.id='typing';
+    d.innerHTML=`<div class="msg-av">N</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    wrap.appendChild(d);wrap.scrollTop=wrap.scrollHeight;
+  }
+  function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+  function showAIMsg(key){
+    removeTyping();
+    const data = matchResponse(key);
+    const wrap=document.getElementById('chat-messages');
+    const d=document.createElement('div');d.className='msg ai';
+    const activePill=document.querySelector('.iso-pill.active');
+    const norm=(data&&data.norm)?data.norm:(activePill?activePill.textContent:'NormaAI');
+    const srcHtml=(data&&data.sources)?`<div class="src-row">${data.sources.map(s=>`<span class="src-chip">📄 ${s}</span>`).join('')}</div>`:'';
+    const txt=(data&&data.text)?data.text:`Entendido. En la versión productiva de NormaAI, esta consulta activaría una búsqueda semántica sobre la base de conocimiento de IPLACEX y entregaría una respuesta con referencias documentales.<br><br>Por ahora puedo responder preguntas sobre: auditorías internas, no conformidades, controles de acceso ISO 27001, incidentes de seguridad, BCP/BIA de continuidad de negocio, debida diligencia antisoborno, política antisoborno, riesgo de soborno, cifrado de información y simulacros.`;
+    d.innerHTML=`<div class="msg-av">N</div><div><div class="bubble"><div class="msg-norm">NormaAI · ${norm}</div>${txt}</div>${srcHtml}</div>`;
+    wrap.appendChild(d);wrap.scrollTop=wrap.scrollHeight;
+  }
+  function sendMsg(){const inp=document.getElementById('chat-input');const t=inp.value.trim();if(!t)return;inp.value='';addMsg(t,true);showTyping();setTimeout(()=>showAIMsg(t),1300);}
+  function sendSug(t){addMsg(t,true);showTyping();setTimeout(()=>showAIMsg(t),1300);}
+  function chatAboutDoc(name){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('view-chat').classList.add('active');
+    document.querySelectorAll('.nav-btn')[0].classList.add('active');
+    document.getElementById('view-title').textContent='Asistente NormaAI';
+    document.getElementById('view-badge').textContent='En línea';
+    document.getElementById('iso-pills').style.display='flex';
+    setTimeout(()=>{const q=`¿Qué información contiene el documento "${name}"?`;addMsg(q,true);showTyping();setTimeout(()=>showAIMsg(q),1300);},100);
+  }
+  function filterDocs(q){const lq=q.toLowerCase();document.querySelectorAll('#doc-tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(lq)?'':'none';});}
+
+  const checkCounts={'9001':3,'27001':2,'37001':2,'22301':1};
+  const checkTotals={'9001':8,'27001':8,'37001':8,'22301':8};
+  function updateCount(norm){document.getElementById('count-'+norm).textContent=checkCounts[norm]+'/'+checkTotals[norm];}
+  function toggleCheck(item,norm){
+    const box=item.querySelector('.cl-box');
+    if(box.classList.contains('na'))return;
+    if(box.classList.contains('checked')){box.classList.remove('checked');checkCounts[norm]--;}
+    else{box.classList.add('checked');checkCounts[norm]++;}
+    updateCount(norm);
+  }
+  function switchChecklist(norm,btn){
+    document.querySelectorAll('.checklist-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.norm-tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('cl-'+norm).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
